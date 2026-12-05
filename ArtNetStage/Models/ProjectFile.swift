@@ -1,0 +1,103 @@
+import Foundation
+import UniformTypeIdentifiers
+
+// MARK: - Versione
+
+enum AppInfo {
+    /// Versione mostrata nell'interfaccia (deve coincidere con CFBundleShortVersionString / MARKETING_VERSION).
+    static let version = "4.14"
+    static let build = "4.14"
+    static let name = "ArtNet Stage"
+}
+
+// MARK: - Tipo di file
+
+/// Estensione e tipo di documento delle scene salvate su disco.
+enum ProjectFileType {
+    static let fileExtension = "artnetstage"
+    static let identifier = "local.artnetstage.project"
+
+    /// Il tipo dichiarato in Info.plist; se l'app gira senza (per esempio da Xcode senza la dichiarazione)
+    /// si ricade su un tipo dinamico legato all'estensione, che i pannelli di macOS gestiscono comunque.
+    static var utType: UTType {
+        UTType(identifier)
+            ?? UTType(filenameExtension: fileExtension, conformingTo: .json)
+            ?? .json
+    }
+}
+
+// MARK: - Contenuto del file
+
+enum ProjectFileError: LocalizedError {
+    case newerFormat(Int)
+
+    var errorDescription: String? {
+        switch self {
+        case .newerFormat(let v):
+            return "Il file è stato creato da una versione più recente di ArtNet Stage (formato \(v)). Aggiorna l'app per aprirlo."
+        }
+    }
+}
+
+/// Stato completo del progetto, salvato come JSON in un file `.artnetstage`:
+/// palco e americane (dimensioni e colore), fixture patchate con indirizzi e canali DMX (profilo incluso:
+/// modalità colore, strobo in Hz, prisma e **maschere gobo incorporate come PNG in base64**),
+/// libreria fixture, oggetti 3D, parametri del nodo Art-Net e inquadratura della camera.
+///
+/// Formato 1 = ArtNet Stage 1.1 (si apre ancora: i campi nuovi hanno valori predefiniti).
+/// Formato 2 = ArtNet Stage 1.2 (gobo e prisma; la 1.1 lo rifiuta con un messaggio chiaro).
+/// Formato 3 = ArtNet Stage 1.3 (dimensioni fixture, forma PAR, barre multi-pixel motorizzate, stativi,
+/// macchina del fumo, posizioni/rotazioni dal Gumball, luminosità di scena e luci). Le versioni precedenti
+/// non aprono i file di formato 3; la 1.3 apre ancora i formati 1 e 2.
+/// La 1.4 resta nel formato 3: aggiunge solo campi facoltativi (tre intervalli DMX del prisma, colore e luminosità
+/// del piano del palco); i file 1.3 si aprono con i valori convertiti/predefiniti.
+/// La 2.1 aggiungeva `showCrowd` (folla) alla configurazione del palco; la 2.2 la rimuove e ignora la chiave nei file 2.1: formato 3.
+/// La 4.14 non cambia la versione del formato: in `qlab` aggiunge solo campi opzionali, `teleprompterText` (testo unico della canzone) e `teleprompterColor` (colore del testo attivo), e nelle regioni `instrumental`; i file 4.12 / 4.13 si aprono come prima e i blocchi di testo delle regioni (o i testi per marker della 4.9) vengono uniti nel testo unico alla prima apertura; il campo `teleprompterMode` viene ignorato. La 4.13 non cambia il formato (solo interfaccia e prompt: schede Luci / Testo in QLab, bridge virtuale, Group Cue nel Pacchetto per l'IA). La 4.12 aggiunge solo campi opzionali: `qlabPrefix` nei profili fixture (prefisso del Parametro QLab) e, in `qlab`, `textMarkers` (inizio delle frasi), `regions` (struttura del brano, con il blocco di testo di ciascuna), `teleprompterMode` e `teleprompterLead` (anticipo in secondi): i file ≤ 4.11 si aprono come prima. La 4.11 non cambia il formato (solo interfaccia: righello QLab e animazione Luminosità). La 4.10 non cambia il formato (solo interfaccia e controlli audio di QLab). La 4.9 aggiunge campi opzionali: `spotLevel` (slider «Spot») e, in `qlab`, `lyrics` / `teleprompterStage` / `teleprompterFontSize` (testo per marker): i file precedenti si aprono come prima. La 4.8 non cambia il formato (solo avvio più sicuro: finestre, spot di servizio e progetti recenti). La 4.7 aggiunge alle fixture il campo opzionale `smokePower` (potenza del getto della macchina del fumo; direzione in `staticPan` / `staticTilt`): i file precedenti si aprono come prima. La 4.6 non cambia il formato (QLab in finestra indipendente, fumo dalla macchina: solo interfaccia e rendering). La 4.5 non cambia il formato (pulsante «Test» con macchina del fumo: solo rendering). La 4.4 non cambia il formato del file (solo correzioni all'avvio dell'app). La 4.3 aggiunge `lightConfigs` (colori, strobo, gobo, prisma e pixel scelti per ogni luce in QLab; opzionale: i file 4.2 e precedenti si aprono come prima). La 4.2 aggiunge ai marker il tipo (automatico / personalizzato) e salva genere musicale e importazione automatica (tutti opzionali: i file 4.0 / 4.1 si aprono come prima). La 4.1 toglie dal file gli script incollati (il simulatore interno non esiste più; un campo `scripts` nei file 4.0 viene ignorato): restano marker, luci coinvolte, posizioni e suggerimenti. Formato 3.
+/// La 4.0 aggiunge il campo opzionale `qlabParam` ai canali e la sezione opzionale `qlab` (marker, suggerimenti, script): i file ≤ 3.1 si aprono come prima. Formato 3.
+/// La 3.1 rende dinamica la mappatura dei canali: ogni canale ha UUID, funzione (anche Pixel R/G/B/W, Prisma rotazione, Macro, Reset) e nome; l'offset DMX deriva dalla posizione. I file ≤ 3.0 si migrano da soli (vecchio ruolo «Multi-Pixel» → Pixel R/G/B/W): formato 3.
+/// La 3.0 non cambia i dati salvati (campi numerici, cancellazione con ⌫, lucchetto proporzioni e ombre sono solo interfaccia/rendering): formato 3.
+/// La 2.6 aggiunge il tipo di oggetto «Kevin» (campo `kind` = "Kevin"): i file precedenti si aprono senza problemi; i file con Kevin richiedono la 2.6. Formato 3.
+/// La 2.5 non cambia i dati salvati (Gumball sottile e «Test Luci» sono solo interfaccia/rendering): formato 3.
+/// La 2.4 aggiunge alla configurazione del palco solo campi facoltativi (tipologia ambiente aperto/chiuso, dimensioni della sala,
+/// altezza soffitto, colore e luminosità delle pareti): i file delle versioni precedenti si aprono come palco aperto. Formato 3.
+/// La 2.3 non cambia i dati salvati (Orto, snap con Shift e stato del file sono solo interfaccia): formato 3.
+/// La 2.2 aggiunge solo la cronologia annulla/ripristina (non salvata nei file): formato 3.
+/// La 2.0 cambia solo l'interfaccia: il formato resta il 3.
+/// Anche la 1.5 resta nel formato 3: aggiunge solo i due intervalli DMX dello strobo (predefiniti 0–9 / 10–255).
+struct ProjectFile: Codable {
+    static let currentFormat = 3
+
+    var format: Int
+    var appVersion: String
+    var savedAt: Date
+    var nodeName: String?
+    var net: Int
+    var subNet: Int
+    var stage: StageConfig
+    var fixtures: [PatchedFixture]
+    var library: [FixtureProfile]?
+    var objects: [StageObject]
+    var camera: CameraSnapshot?
+    /// Luminosità elementi di scena (0...1) e master luci (0...2). Nil nei file delle versioni precedenti.
+    var ambientLevel: Double?
+    var beamMaster: Double?
+    /// Intensità dello spot di servizio (4.9, 0...1). Nil nei file precedenti: allora segue `ambientLevel`.
+    var spotLevel: Double?
+    /// QLab (v4.0): marker, fixture scelte, suggerimenti e script. Nil nei file delle versioni precedenti.
+    var qlab: QLabProjectData?
+
+    func encoded() throws -> Data {
+        let enc = JSONEncoder()
+        enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+        enc.dateEncodingStrategy = .iso8601
+        return try enc.encode(self)
+    }
+
+    static func decode(from data: Data) throws -> ProjectFile {
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
+        let file = try dec.decode(ProjectFile.self, from: data)
+        if file.format > currentFormat { throw ProjectFileError.newerFormat(file.format) }
+        return file
+    }
+}
