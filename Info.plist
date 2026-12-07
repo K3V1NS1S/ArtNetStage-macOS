@@ -8,9 +8,9 @@
     <key>CFBundleExecutable</key><string>ArtNetStage</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <!-- Versione 4.25 (in Xcode corrisponde a MARKETING_VERSION = 4.25 e CURRENT_PROJECT_VERSION = 4.25) -->
-    <key>CFBundleShortVersionString</key><string>4.25</string>
-    <key>CFBundleVersion</key><string>4.25</string>
+    <!-- Versione 4.24 (in Xcode corrisponde a MARKETING_VERSION = 4.24 e CURRENT_PROJECT_VERSION = 4.24) -->
+    <key>CFBundleShortVersionString</key><string>4.24</string>
+    <key>CFBundleVersion</key><string>4.24</string>
     <!-- Icona: build_app.sh converte AppIcon.png in Contents/Resources/AppIcon.icns -->
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
