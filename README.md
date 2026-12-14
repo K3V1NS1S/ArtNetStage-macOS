@@ -684,3 +684,11 @@ Il codice non è stato compilato né provato su QLab in questo ambiente.
 - **Script.** I nomi dei cue contengono il nome del suono: `01:14.20 · Assolo — Kemper: Lead Assolo` e `01:14.20 · Assolo — CQ-20B: Delay Voce ON` (con ` · CC#32 = 0` / ` · PC 11` sulle azioni a due messaggi, stesso `pre wait`). Il resto dello script è quello della 4.33.
 - **File.** Nessun cambio di formato: in `qlab.midi.setup` i campi facoltativi `kemperPresets` e `cqPresets`, nei marker `kemperPresetID` e `cqPresetID`. I file 4.33 si aprono con libreria vuota. Libreria e marker sono nella cronologia Annulla/Ripristina. Non c'è ancora un'esportazione/importazione separata della libreria: viaggia con il file del progetto.
 - **File modificati:** `QLabMidi.swift`, `QLabMidiScript.swift`, `Views/QLabMidiViews.swift`, `ProjectFile.swift`, `Info.plist`, `build_app.sh`, `README.md`.
+
+### 4.35 — Kemper: messaggi Performance + Slot corretti
+Il codice non è stato compilato né provato su QLab in questo ambiente. Il CQ-20B non è stato toccato.
+- **Performance + Slot (0-based).** `indice = (Perf − 1) × 5 + (Slot − 1)`, `PC = indice mod 128`, `CC#32 = indice div 128`. Con CC#32 = 0 (fino a Performance 26 · Slot 3) parte **solo il Program Change**, senza CC#0 né CC#32. Dal banco 1 (Performance 26 · Slot 4) partono prima il CC#32 e poi il PC, con lo stesso `pre wait`.
+- **Slot rapido.** Un solo `control change` CC#50…54 con valore 1, nessun PC.
+- **Promemoria** nella scheda MIDI sotto il Kemper: selettore su PERFORM e MIDI Global Channel = Channel 2 (non Omni). Canale predefinito 2, CQ-20B fisso su 1.
+- **Badge** nella libreria e sui marker: display Kemper e valori MIDI, es. `Perf 1 · Slot 3 · Bank #1 · Prg #3 → PC 2`, `Slot 3 → CC#52 = 1`.
+- **File modificati:** `QLabMidi.swift`, `QLabMidiScript.swift`, `Views/QLabMidiViews.swift`, `ProjectFile.swift`, `Info.plist`, `build_app.sh`, `README.md`.
