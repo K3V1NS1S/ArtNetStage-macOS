@@ -692,3 +692,11 @@ Il codice non è stato compilato né provato su QLab in questo ambiente. Il CQ-2
 - **Promemoria** nella scheda MIDI sotto il Kemper: selettore su PERFORM e MIDI Global Channel = Channel 2 (non Omni). Canale predefinito 2, CQ-20B fisso su 1.
 - **Badge** nella libreria e sui marker: display Kemper e valori MIDI, es. `Perf 1 · Slot 3 · Bank #1 · Prg #3 → PC 2`, `Slot 3 → CC#52 = 1`.
 - **File modificati:** `QLabMidi.swift`, `QLabMidiScript.swift`, `Views/QLabMidiViews.swift`, `ProjectFile.swift`, `Info.plist`, `build_app.sh`, `README.md`.
+
+### 4.36 — Kemper: Slot rapido con pressione e rilascio, promemoria USB
+Il codice non è stato compilato né provato su QLab o sul Kemper in questo ambiente. Il CQ-20B non è stato toccato; il formato `.artnetstage` non cambia e i file 4.35 si aprono identici.
+- **Performance + Slot (0-based)**, invariato rispetto alla 4.35: `indice = (Perf − 1) × 5 + (Slot − 1)`, `PC = indice mod 128`, `CC#32 = indice div 128`. Con banco 0 solo il `program change` (mai CC#0); dal banco 1 prima `CC#32` poi `PC`, stesso `pre wait`.
+- **Slot rapido nella Performance attiva (CC#50…54).** Ora due MIDI Cue allo stesso `pre wait`: `control change` con valore 127 (pressione) e subito dopo valore 0 (rilascio). Prima era un solo cue con valore 1. Nella scheda MIDI c'è la nota sul Morphing (stesso Slot inviato due volte).
+- **Badge** nella libreria e sui marker: display Kemper + byte MIDI, es. `Bank #1 · Prg #3 → PC 2`, `Bank #2 · Prg #1 → CC#32=1 · PC 0`, `Perf Attiva · Slot 3 → CC#52 (127→0)`.
+- **Promemoria USB-B (OS 14.2)** sotto la configurazione Kemper. Ogni cue Kemper imposta la propria patch MIDI (predefinita «Kemper Profiler») e il canale (predefinito 2), separati dal CQ-20B (canale 1).
+- **File modificati:** `QLabMidi.swift`, `QLabMidiScript.swift`, `Views/QLabMidiViews.swift`, `ProjectFile.swift`, `Info.plist`, `build_app.sh`, `README.md`. Il workflow non contiene numeri di versione.
