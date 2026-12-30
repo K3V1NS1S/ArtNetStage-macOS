@@ -725,3 +725,12 @@ Il codice non è stato compilato né provato su QLab o sul relè in questo ambie
   `DYLD_LIBRARY_PATH=/opt/homebrew/lib /usr/bin/python3 -c "import pyhid_usb_relay, time; r = pyhid_usb_relay.find(); r.set_state(1, True); time.sleep(1); r.set_state(1, False)"`
   Il comando nello script gira in sottofondo: fermare il cue in QLab non interrompe un getto già partito.
 - **File nuovi:** `QLab/QLabFog.swift`, `Views/QLabFogViews.swift`. **Modificati:** `QLab/QLabStructure.swift`, `QLab/QLabModels.swift`, `QLab/QLabSyncModel.swift`, `QLab/QLabHistory.swift`, `Views/QLabSyncView.swift`, `AppViewModel.swift`, `Models/ProjectFile.swift`, `Info.plist`, `build_app.sh`, `README.md`.
+
+### 4.41 — Strobo per sezione
+Il codice non è stato compilato né provato in questo ambiente.
+- Scheda Luci, sotto ogni luce con canale Strobe / Shutter: una riga per ogni marker del brano con «Spento (Open)» (predefinito) o «Attivo», slider e campo DMX dentro l'intervallo attivo, menu BPM, «Applica a tutte le sezioni», «Spegni su tutte».
+- I profili delle luci hanno un solo intervallo di strobo attivo: non esistono modalità separate (Pulse, Random).
+- Progetti ≤ 4.40 con strobo «Presente»: le sezioni partono spente e un avviso offre «Riattiva su tutte».
+- Pacchetto per l'IA: sequenza dello strobo marker per marker.
+- «Rimetti marker automatici» e «Rimuovi audio» ricreano o tolgono i marker automatici: lo strobo impostato su quei marker va reimpostato.
+- File nuovi: `QLab/QLabStrobe.swift`, `Views/QLabStrobeViews.swift`. Modificati: `QLab/QLabLightConfig.swift`, `QLab/QLabSyncModel.swift`, `Views/QLabLightOptions.swift`, `Models/ProjectFile.swift`, `Info.plist`, `build_app.sh`, `README.md`.
